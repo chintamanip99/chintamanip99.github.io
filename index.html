@@ -637,6 +637,54 @@
   <script src="js/scrollax.min.js"></script>
   
   <script src="js/main.js"></script>
+
+  <!-- Fast typing effect (self-contained, overrides any old slow TxtRotate in main.js) -->
+  <script>
+    window.addEventListener('load', function () {
+      var TYPE_MIN = 25;    // fastest ms per letter when typing
+      var TYPE_MAX = 50;    // slowest ms per letter when typing
+      var DELETE_SPEED = 12; // ms per letter when deleting
+      var HOLD_TIME = 1200;  // ms to keep the finished phrase visible
+      var NEXT_PAUSE = 100;  // ms pause before the next phrase starts
+
+      var old = document.querySelector('.txt-rotate');
+      if (!old) return;
+
+      var phrases = JSON.parse(old.getAttribute('data-rotate'));
+
+      // Replace the element with a clean clone so any old slow script
+      // keeps writing to a detached node and can no longer affect the page
+      var el = old.cloneNode(false);
+      old.parentNode.replaceChild(el, old);
+
+      var style = document.createElement('style');
+      style.innerHTML = '.txt-rotate > .wrap { border-right: 0.08em solid #666; }';
+      document.body.appendChild(style);
+
+      var index = 0, text = '', deleting = false;
+
+      function tick() {
+        var full = phrases[index % phrases.length];
+        text = deleting ? full.substring(0, text.length - 1)
+                        : full.substring(0, text.length + 1);
+        el.innerHTML = '<span class="wrap">' + text + '</span>';
+
+        var delay = deleting ? DELETE_SPEED
+                             : TYPE_MIN + Math.random() * (TYPE_MAX - TYPE_MIN);
+
+        if (!deleting && text === full) {
+          delay = HOLD_TIME;
+          deleting = true;
+        } else if (deleting && text === '') {
+          deleting = false;
+          index++;
+          delay = NEXT_PAUSE;
+        }
+        setTimeout(tick, delay);
+      }
+      tick();
+    });
+  </script>
     
   </body>
 </html>
