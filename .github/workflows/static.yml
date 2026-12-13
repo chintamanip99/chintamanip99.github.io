@@ -38,6 +38,11 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
+          # Unique per workflow run attempt, so re-runs don't collide
+          name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # Must match the name used in the upload step
+          artifact_name: github-pages-${{ github.run_attempt }}
